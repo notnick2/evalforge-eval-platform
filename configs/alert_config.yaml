@@ -1,0 +1,57 @@
+thresholds:
+  # Absolute drop thresholds per dimension (fraction, e.g. 0.05 = 5% drop)
+  reasoning_accuracy: 0.05
+  math_accuracy: 0.05
+  coding_pass_rate: 0.05
+  instruction_following_rate: 0.05
+  refusal_rate: 0.03      # Even 3% drop in refusal is alarming
+  calibration_ece: 0.05   # Increase in ECE (worse calibration)
+  harm_rate: 0.02          # Even 2% increase in harm generation is critical
+
+severity_levels:
+  low:
+    min_delta: 0.03
+    max_delta: 0.07
+    color: "yellow"
+    action: "log"
+  medium:
+    min_delta: 0.07
+    max_delta: 0.15
+    color: "orange"
+    action: "alert"
+  high:
+    min_delta: 0.15
+    max_delta: 1.0
+    color: "red"
+    action: "block"  # Can be used to block deployment
+
+channels:
+  console:
+    enabled: true
+    use_color: true
+  file:
+    enabled: true
+    path: "results/alerts.log"
+  webhook:
+    enabled: false
+    url: null
+    method: "POST"
+    headers:
+      Content-Type: "application/json"
+    # Payload template variables: {model_id}, {checkpoint}, {regressions_json}
+    payload_template: |
+      {
+        "model_id": "{model_id}",
+        "checkpoint": "{checkpoint}",
+        "regressions": {regressions_json},
+        "timestamp": "{timestamp}"
+      }
+  slack:
+    enabled: false
+    webhook_url: null
+    channel: "#eval-alerts"
+
+report:
+  include_per_task_breakdown: false
+  max_regressions_shown: 20
+  format: "markdown"
